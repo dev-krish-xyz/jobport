@@ -1,6 +1,5 @@
-version: '3.8'
-
 services:
+
   mysql:
     image: mysql:8.0
     container_name: jobport-mysql
@@ -13,6 +12,28 @@ services:
     volumes:
       - jobport_data:/var/lib/mysql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: jobport-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/jobport_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - jobport_uploads:/app/uploads
 
 volumes:
   jobport_data:
+  jobport_uploads:
