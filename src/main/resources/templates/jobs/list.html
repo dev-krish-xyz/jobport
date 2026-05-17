@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Jobs - JobPort</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="page-hero small-hero">
+    <div class="container text-center">
+        <h1 class="page-title">Browse <span class="gradient-text">Jobs</span></h1>
+        <p class="page-subtitle">Discover opportunities that match your skills</p>
+    </div>
+</div>
+
+<section class="section py-5">
+    <div class="container">
+
+        <!-- Search & Filter Bar -->
+        <div class="search-filter-bar glass-card mb-5">
+            <form action="/jobs" method="get" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small">Search</label>
+                    <div class="input-group glass-input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="keyword" class="form-control glass-input"
+                               placeholder="Job title, company, or location"
+                               th:value="${keyword}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small">Job Type</label>
+                    <select name="jobType" class="form-select glass-select">
+                        <option value="">All Types</option>
+                        <option th:each="type : ${jobTypes}"
+                                th:value="${type.name()}"
+                                th:text="${type.displayName}"
+                                th:selected="${type.name() == selectedType}">Type</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-gradient w-100 py-2">
+                        <i class="bi bi-funnel me-1"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Count -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <p class="text-muted mb-0">
+                Showing <span class="text-dark fw-semibold" th:text="${jobs.size()}">0</span> jobs
+                <span th:if="${keyword != null and !keyword.isEmpty()}">
+                    for "<span class="accent" th:text="${keyword}"></span>"
+                </span>
+            </p>
+            <div th:if="${session.userRole == 'RECRUITER' or session.userRole == 'ADMIN'}">
+                <a href="/jobs/post" class="btn btn-sm btn-gradient">
+                    <i class="bi bi-plus me-1"></i> Post a Job
+                </a>
+            </div>
+        </div>
+
+        <!-- Job Cards Grid -->
+        <div th:if="${jobs.empty}" class="text-center py-5">
+            <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <h5 class="text-dark mt-3">No jobs found</h5>
+                <p class="text-muted">Try different keywords or clear filters</p>
+                <a href="/jobs" class="btn btn-outline-light mt-2">Clear Filters</a>
+            </div>
+        </div>
+
+        <div class="row g-4" th:unless="${jobs.empty}">
+            <div class="col-lg-4 col-md-6" th:each="job : ${jobs}">
+                <div class="job-card glass-card h-100 animate-fade-up">
+                    <div class="job-card-header">
+                        <div class="company-logo" th:text="${job.company.substring(0,1).toUpperCase()}">C</div>
+                        <div class="d-flex flex-column align-items-end gap-1">
+                            <span class="job-type-badge" th:text="${job.jobType.displayName}">Full Time</span>
+                            <span th:if="${!job.active}" class="badge bg-secondary">Closed</span>
+                        </div>
+                    </div>
+                    <h5 class="job-title" th:text="${job.title}">Job Title</h5>
+                    <div class="job-meta">
+                        <span class="meta-item">
+                            <i class="bi bi-building"></i>
+                            <span th:text="${job.company}">Company</span>
+                        </span>
+                        <span class="meta-item">
+                            <i class="bi bi-geo-alt"></i>
+                            <span th:text="${job.location}">Location</span>
+                        </span>
+                        <span class="meta-item" th:if="${job.salary != null and !job.salary.isEmpty()}">
+                            <i class="bi bi-cash-stack"></i>
+                            <span th:text="${job.salary}">Salary</span>
+                        </span>
+                    </div>
+                    <p class="job-desc" th:text="${#strings.abbreviate(job.description, 110)}">Description...</p>
+                    <div class="job-card-footer">
+                        <span class="posted-time">
+                            <i class="bi bi-clock"></i>
+                            <span th:text="${job.createdAt != null ? #temporals.format(job.createdAt, 'MMM dd') : 'Recently'}">Date</span>
+                        </span>
+                        <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-sm btn-outline-gradient">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

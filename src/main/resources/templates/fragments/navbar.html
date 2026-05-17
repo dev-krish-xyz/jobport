@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="navbar" class="jp-nav">
+    <div class="jp-nav-inner">
+
+        <!-- Brand -->
+        <a class="jp-brand" href="/">
+            <span class="jp-brand-mark">J</span>
+            <span class="jp-brand-name">JobPort</span>
+        </a>
+
+        <!-- Center links (desktop) -->
+        <ul class="jp-nav-links">
+            <li><a class="jp-nav-link" href="/jobs">Browse Jobs</a></li>
+            <li th:if="${session.userRole == 'RECRUITER'}">
+                <a class="jp-nav-link" href="/jobs/post">Post a Job</a>
+            </li>
+            <li th:if="${session.userRole == 'ADMIN'}">
+                <a class="jp-nav-link" href="/admin">Admin</a>
+            </li>
+        </ul>
+
+        <!-- Right actions -->
+        <div class="jp-nav-actions">
+            <!-- Not logged in -->
+            <th:block th:if="${session.userId == null}">
+                <a class="jp-link-btn" href="/login">Log in</a>
+                <a class="jp-primary-btn" href="/register">Sign up free</a>
+            </th:block>
+
+            <!-- Logged in -->
+            <th:block th:if="${session.userId != null}">
+                <a class="jp-user-btn"
+                   th:href="${session.userRole == 'STUDENT'} ? '/dashboard/student' : (${session.userRole == 'RECRUITER'} ? '/dashboard/recruiter' : '/admin')">
+                    <span class="jp-avatar" th:text="${session.userName != null ? session.userName.substring(0,1).toUpperCase() : 'U'}">U</span>
+                    <span class="jp-username" th:text="${session.userName}">User</span>
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="opacity:.4">
+                        <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+                <a class="jp-ghost-btn" href="/logout">Log out</a>
+            </th:block>
+        </div>
+
+        <!-- Mobile toggle -->
+        <button class="jp-mobile-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#mobileMenu" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div class="collapse jp-mobile-menu" id="mobileMenu">
+        <a href="/jobs">Browse Jobs</a>
+        <a href="/jobs/post" th:if="${session.userRole == 'RECRUITER'}">Post a Job</a>
+        <a href="/admin" th:if="${session.userRole == 'ADMIN'}">Admin</a>
+        <div class="jp-mobile-divider"></div>
+        <th:block th:if="${session.userId == null}">
+            <a href="/login">Log in</a>
+            <a href="/register" class="jp-mobile-primary">Sign up free</a>
+        </th:block>
+        <th:block th:if="${session.userId != null}">
+            <a th:href="${session.userRole == 'STUDENT'} ? '/dashboard/student' : (${session.userRole == 'RECRUITER'} ? '/dashboard/recruiter' : '/admin')"
+               th:text="${session.userName}">Dashboard</a>
+            <a href="/logout">Log out</a>
+        </th:block>
+    </div>
+</nav>
+
+</body>
+</html>

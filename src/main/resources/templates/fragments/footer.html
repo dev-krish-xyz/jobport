@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer th:fragment="footer" class="footer mt-auto py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="footer-brand mb-3">
+                    <span class="brand-icon">⚡</span>
+                    <span class="brand-text fs-4 fw-bold">Job<span class="accent">Port</span></span>
+                </div>
+                <p class="text-muted small">Connecting talented students with top recruiters. Find your dream job or the perfect candidate.</p>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6 class="text-dark fw-semibold mb-3">Quick Links</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/jobs">Browse Jobs</a></li>
+                    <li><a href="/register">Register</a></li>
+                    <li><a href="/login">Login</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6 class="text-dark fw-semibold mb-3">For Students</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="/jobs">Find Jobs</a></li>
+                    <li><a href="/dashboard/student">My Applications</a></li>
+                    <li><a href="/register">Create Profile</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6 class="text-dark fw-semibold mb-3">For Recruiters</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="/jobs/post">Post a Job</a></li>
+                    <li><a href="/dashboard/recruiter">My Postings</a></li>
+                </ul>
+            </div>
+        </div>
+        <hr class="border-secondary mt-4">
+        <div class="row align-items-center">
+            <div class="col-md-6 text-muted small">
+                &copy; 2024 JobPort. Academic Project.
+            </div>
+            <div class="col-md-6 text-end">
+                <span class="badge glass-badge">Built with Spring Boot + Thymeleaf</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

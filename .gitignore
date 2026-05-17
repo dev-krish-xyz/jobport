@@ -1,0 +1,23 @@
+# Maven build output
+target/
+
+# Uploaded resumes (user data — don't commit)
+uploads/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.class
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+/tmp/
+
+# Env overrides (if you add one later)
+.env
+application-local.properties

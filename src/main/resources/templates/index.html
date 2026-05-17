@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobPort - Find Your Dream Job</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    <div class="container text-center position-relative">
+        <div class="hero-badge mb-4 animate-fade-up">
+            <span class="badge-dot"></span>
+            <span th:text="'✨ ' + ${totalJobs} + '+ active opportunities'">✨ 0+ active opportunities</span>
+        </div>
+        <h1 class="hero-title animate-fade-up delay-1">
+            Find Your <span class="gradient-text">Dream Career</span><br>Starts Here
+        </h1>
+        <p class="hero-subtitle animate-fade-up delay-2">
+            Connect with top companies. Apply instantly. Get hired faster.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="hero-search animate-fade-up delay-3">
+            <form action="/jobs" method="get">
+                <div class="search-box">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" name="keyword" class="search-input"
+                           placeholder="Search jobs, companies, or locations...">
+                    <button type="submit" class="btn btn-gradient search-btn">Search Jobs</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Popular Tags -->
+        <div class="hero-tags animate-fade-up delay-4">
+            <span class="tag-label">Popular:</span>
+            <a href="/jobs?keyword=software" class="tag-chip">Software Engineer</a>
+            <a href="/jobs?keyword=data" class="tag-chip">Data Analyst</a>
+            <a href="/jobs?keyword=marketing" class="tag-chip">Marketing</a>
+            <a href="/jobs?jobType=INTERNSHIP" class="tag-chip">Internship</a>
+            <a href="/jobs?jobType=REMOTE" class="tag-chip">Remote</a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-bar glass-card">
+            <div class="stat-item">
+                <div class="stat-number" th:text="${totalJobs}">0</div>
+                <div class="stat-label">Active Jobs</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Companies</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number">10K+</div>
+                <div class="stat-label">Students Hired</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <div class="stat-number">98%</div>
+                <div class="stat-label">Success Rate</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Jobs -->
+<section class="section py-6">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge">🔥 Hot Picks</span>
+            <h2 class="section-title mt-2">Featured <span class="gradient-text">Opportunities</span></h2>
+            <p class="section-subtitle">Handpicked jobs from top companies</p>
+        </div>
+
+        <div th:if="${featuredJobs.empty}" class="text-center py-5">
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h5 class="text-dark mt-3">No jobs posted yet</h5>
+                <p class="text-muted">Check back soon for exciting opportunities!</p>
+                <a href="/register" class="btn btn-gradient mt-2">Join Now</a>
+            </div>
+        </div>
+
+        <div class="row g-4" th:unless="${featuredJobs.empty}">
+            <div class="col-lg-4 col-md-6" th:each="job : ${featuredJobs}">
+                <div class="job-card glass-card h-100">
+                    <div class="job-card-header">
+                        <div class="company-logo" th:text="${job.company.substring(0,1).toUpperCase()}">C</div>
+                        <div class="job-type-badge" th:text="${job.jobType.displayName}">Full Time</div>
+                    </div>
+                    <h5 class="job-title" th:text="${job.title}">Job Title</h5>
+                    <div class="job-meta">
+                        <span class="meta-item"><i class="bi bi-building"></i> <span th:text="${job.company}">Company</span></span>
+                        <span class="meta-item"><i class="bi bi-geo-alt"></i> <span th:text="${job.location}">Location</span></span>
+                        <span class="meta-item" th:if="${job.salary != null and !job.salary.isEmpty()}">
+                            <i class="bi bi-cash"></i> <span th:text="${job.salary}">Salary</span>
+                        </span>
+                    </div>
+                    <p class="job-desc" th:text="${#strings.abbreviate(job.description, 120)}">Description...</p>
+                    <div class="job-card-footer">
+                        <span class="posted-time">
+                            <i class="bi bi-clock"></i>
+                            <span th:text="${job.createdAt != null ? #temporals.format(job.createdAt, 'MMM dd, yyyy') : 'Recently'}">Date</span>
+                        </span>
+                        <a th:href="@{/jobs/{id}(id=${job.id})}" class="btn btn-sm btn-outline-gradient">View Details →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5" th:unless="${featuredJobs.empty}">
+            <a href="/jobs" class="btn btn-gradient btn-lg px-5">View All Jobs <i class="bi bi-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="section py-6 how-section">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-badge">🚀 Simple Process</span>
+            <h2 class="section-title mt-2">How <span class="gradient-text">It Works</span></h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card glass-card text-center">
+                    <div class="step-number">01</div>
+                    <div class="step-icon">👤</div>
+                    <h5 class="text-dark mt-3">Create Account</h5>
+                    <p class="text-muted">Register as a student or recruiter. Quick and free setup.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card glass-card text-center">
+                    <div class="step-number">02</div>
+                    <div class="step-icon">🔍</div>
+                    <h5 class="text-dark mt-3">Explore Jobs</h5>
+                    <p class="text-muted">Browse and filter thousands of opportunities that match your skills.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card glass-card text-center">
+                    <div class="step-number">03</div>
+                    <div class="step-icon">🎯</div>
+                    <h5 class="text-dark mt-3">Apply & Get Hired</h5>
+                    <p class="text-muted">Upload your resume, send a cover letter, and land your dream role.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section py-6">
+    <div class="container">
+        <div class="cta-card glass-card text-center">
+            <h2 class="text-white fw-bold mb-3">Ready to Get Started?</h2>
+            <p class="text-muted mb-4">Join thousands of students and recruiters on JobPort today.</p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="/register" class="btn btn-gradient btn-lg px-5">Find a Job</a>
+                <a href="/register?role=RECRUITER" class="btn btn-outline-light btn-lg px-5">Hire Talent</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

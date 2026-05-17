@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - JobPort</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="page-hero small-hero">
+    <div class="container">
+        <h2 class="text-dark fw-bold mb-1">
+            <i class="bi bi-shield-check me-2 accent"></i>Admin Panel
+        </h2>
+        <p class="text-muted">Manage users, jobs, and platform activity</p>
+    </div>
+</div>
+
+<section class="section py-5">
+    <div class="container">
+
+        <!-- Flash Messages -->
+        <div th:if="${success}" class="alert alert-success glass-alert mb-4">
+            <i class="bi bi-check-circle me-2"></i> <span th:text="${success}"></span>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="row g-3 mb-5">
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card glass-card">
+                    <div class="stat-card-icon" style="background:#111827;">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <div class="stat-card-number" th:text="${totalStudents}">0</div>
+                        <div class="stat-card-label">Students</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card glass-card">
+                    <div class="stat-card-icon" style="background:#374151;">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <div class="stat-card-number" th:text="${totalRecruiters}">0</div>
+                        <div class="stat-card-label">Recruiters</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card glass-card">
+                    <div class="stat-card-icon" style="background:#2563eb;">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <div class="stat-card-number" th:text="${activeJobs}">0</div>
+                        <div class="stat-card-label">Active Jobs</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="stat-card glass-card">
+                    <div class="stat-card-icon" style="background:#6b7280;">
+                        <i class="bi bi-send"></i>
+                    </div>
+                    <div class="stat-card-info">
+                        <div class="stat-card-number" th:text="${totalApplications}">0</div>
+                        <div class="stat-card-label">Applications</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="text-dark fw-semibold mb-0"><i class="bi bi-people me-2"></i>All Users</h5>
+        </div>
+        <div class="glass-card mb-5">
+            <div class="table-responsive">
+                <table class="table glass-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Phone</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${users.empty}">
+                            <td colspan="7" class="text-center text-muted">No users found.</td>
+                        </tr>
+                        <tr th:each="u, stat : ${users}">
+                            <td class="text-muted" th:text="${stat.index + 1}">1</td>
+                            <td class="text-dark" th:text="${u.name}">Name</td>
+                            <td class="text-muted" th:text="${u.email}">email</td>
+                            <td>
+                                <span th:if="${u.role.name() == 'STUDENT'}" class="badge-role student-badge sm">🎓 Student</span>
+                                <span th:if="${u.role.name() == 'RECRUITER'}" class="badge-role recruiter-badge sm">💼 Recruiter</span>
+                                <span th:if="${u.role.name() == 'ADMIN'}" class="badge-role admin-badge sm">🛡 Admin</span>
+                            </td>
+                            <td class="text-muted" th:text="${u.phone != null ? u.phone : '-'}">-</td>
+                            <td class="text-muted">
+                                <span th:text="${u.createdAt != null ? #temporals.format(u.createdAt, 'MMM dd, yyyy') : 'N/A'}">Date</span>
+                            </td>
+                            <td>
+                                <form th:if="${u.role.name() != 'ADMIN'}"
+                                      th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post"
+                                      onsubmit="return confirm('Delete user ' + '[[${u.name}]]' + '? This cannot be undone.')">
+                                    <button class="btn btn-sm btn-outline-danger py-0">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                                <span th:if="${u.role.name() == 'ADMIN'}" class="text-muted small">—</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Jobs Table -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="text-dark fw-semibold mb-0"><i class="bi bi-briefcase me-2"></i>All Jobs</h5>
+            <span class="text-muted small" th:text="${totalJobs} + ' total'">0 total</span>
+        </div>
+        <div class="glass-card">
+            <div class="table-responsive">
+                <table class="table glass-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th>Company</th>
+                            <th>Recruiter</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${jobs.empty}">
+                            <td colspan="7" class="text-center text-muted">No jobs found.</td>
+                        </tr>
+                        <tr th:each="j, stat : ${jobs}">
+                            <td class="text-muted" th:text="${stat.index + 1}">1</td>
+                            <td>
+                                <a th:href="@{/jobs/{id}(id=${j.id})}" class="job-link" th:text="${j.title}">Title</a>
+                            </td>
+                            <td class="text-muted" th:text="${j.company}">Company</td>
+                            <td class="text-muted" th:text="${j.recruiter.name}">Recruiter</td>
+                            <td><span class="job-type-badge sm" th:text="${j.jobType.displayName}">Type</span></td>
+                            <td>
+                                <span th:if="${j.active}" class="status-badge status-accepted">Active</span>
+                                <span th:unless="${j.active}" class="status-badge status-rejected">Closed</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <form th:action="@{/admin/jobs/{id}/toggle(id=${j.id})}" method="post">
+                                        <button class="btn btn-sm btn-outline-light py-0" title="Toggle active status">
+                                            <i class="bi bi-toggle-on"></i>
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/admin/jobs/{id}/delete(id=${j.id})}" method="post"
+                                          onsubmit="return confirm('Delete this job?')">
+                                        <button class="btn btn-sm btn-outline-danger py-0">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

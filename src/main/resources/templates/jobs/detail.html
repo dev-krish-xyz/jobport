@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${job.title + ' - JobPort'}">Job Detail - JobPort</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="page-hero small-hero">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/jobs" class="text-muted">Jobs</a></li>
+                <li class="breadcrumb-item active text-dark" th:text="${job.title}">Job Title</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<section class="section py-5">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <div class="glass-card mb-4">
+                    <!-- Job Header -->
+                    <div class="job-detail-header">
+                        <div class="d-flex align-items-start gap-4">
+                            <div class="company-logo-lg" th:text="${job.company.substring(0,1).toUpperCase()}">C</div>
+                            <div class="flex-grow-1">
+                                <h2 class="text-dark fw-bold mb-1" th:text="${job.title}">Job Title</h2>
+                                <div class="job-meta flex-wrap gap-2">
+                                    <span class="meta-item fs-6">
+                                        <i class="bi bi-building"></i>
+                                        <strong th:text="${job.company}">Company</strong>
+                                    </span>
+                                    <span class="meta-item fs-6">
+                                        <i class="bi bi-geo-alt"></i>
+                                        <span th:text="${job.location}">Location</span>
+                                    </span>
+                                    <span class="meta-item fs-6" th:if="${job.salary != null and !job.salary.isEmpty()}">
+                                        <i class="bi bi-cash-stack"></i>
+                                        <span th:text="${job.salary}">Salary</span>
+                                    </span>
+                                    <span class="meta-item fs-6">
+                                        <i class="bi bi-people"></i>
+                                        <span th:text="${applicationCount} + ' applicants'">0 applicants</span>
+                                    </span>
+                                </div>
+                                <div class="mt-3 d-flex gap-2 flex-wrap">
+                                    <span class="job-type-badge" th:text="${job.jobType.displayName}">Full Time</span>
+                                    <span class="badge-posted">
+                                        <i class="bi bi-clock me-1"></i>
+                                        Posted <span th:text="${job.createdAt != null ? #temporals.format(job.createdAt, 'MMM dd, yyyy') : 'Recently'}">Date</span>
+                                    </span>
+                                    <span th:if="${!job.active}" class="badge bg-secondary">Position Closed</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-secondary">
+
+                    <!-- Description -->
+                    <div class="job-section">
+                        <h5 class="section-label"><i class="bi bi-file-text me-2"></i>Job Description</h5>
+                        <div class="job-content" th:text="${job.description}">Description goes here...</div>
+                    </div>
+
+                    <!-- Requirements -->
+                    <div class="job-section" th:if="${job.requirements != null and !job.requirements.isEmpty()}">
+                        <h5 class="section-label"><i class="bi bi-check2-circle me-2"></i>Requirements</h5>
+                        <div class="job-content" th:text="${job.requirements}">Requirements go here...</div>
+                    </div>
+
+                    <!-- Posted by -->
+                    <div class="posted-by-section">
+                        <i class="bi bi-person-badge me-2"></i>
+                        Posted by <strong th:text="${job.recruiter.name}">Recruiter</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+
+                <!-- Apply Card -->
+                <div class="glass-card mb-4 apply-card">
+                    <h5 class="text-dark fw-semibold mb-3">Apply for this Job</h5>
+
+                    <!-- Not logged in -->
+                    <div th:if="${!loggedIn}">
+                        <p class="text-muted small mb-3">You need to login as a Student to apply.</p>
+                        <a href="/login" class="btn btn-gradient w-100 mb-2">Login to Apply</a>
+                        <a href="/register" class="btn btn-outline-light w-100">Create Account</a>
+                    </div>
+
+                    <!-- Recruiter/Admin can't apply -->
+                    <div th:if="${loggedIn and (userRole == 'RECRUITER' or userRole == 'ADMIN')}">
+                        <div class="alert-info-glass">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Only students can apply for jobs.
+                        </div>
+                    </div>
+
+                    <!-- Already applied -->
+                    <div th:if="${loggedIn and userRole == 'STUDENT' and hasApplied}">
+                        <div class="applied-badge">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            You've already applied for this position!
+                        </div>
+                        <a href="/dashboard/student" class="btn btn-outline-light w-100 mt-3">View My Applications</a>
+                    </div>
+
+                    <!-- Can apply -->
+                    <div th:if="${loggedIn and userRole == 'STUDENT' and !hasApplied and job.active}">
+                        <button class="btn btn-gradient w-100 mb-3" data-bs-toggle="modal" data-bs-target="#applyModal">
+                            <i class="bi bi-send me-2"></i> Apply Now
+                        </button>
+                        <p class="text-muted small text-center">Takes less than 2 minutes</p>
+                    </div>
+
+                    <!-- Job closed -->
+                    <div th:if="${loggedIn and userRole == 'STUDENT' and !job.active}">
+                        <div class="alert-warning-glass">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            This position is no longer accepting applications.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Summary Card -->
+                <div class="glass-card job-summary-card">
+                    <h6 class="text-dark fw-semibold mb-3">Job Summary</h6>
+                    <ul class="summary-list">
+                        <li>
+                            <span class="summary-icon"><i class="bi bi-briefcase"></i></span>
+                            <div>
+                                <div class="summary-label">Job Type</div>
+                                <div class="summary-value" th:text="${job.jobType.displayName}">Full Time</div>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="summary-icon"><i class="bi bi-geo-alt"></i></span>
+                            <div>
+                                <div class="summary-label">Location</div>
+                                <div class="summary-value" th:text="${job.location}">Location</div>
+                            </div>
+                        </li>
+                        <li th:if="${job.salary != null and !job.salary.isEmpty()}">
+                            <span class="summary-icon"><i class="bi bi-cash"></i></span>
+                            <div>
+                                <div class="summary-label">Salary</div>
+                                <div class="summary-value" th:text="${job.salary}">Salary</div>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="summary-icon"><i class="bi bi-people"></i></span>
+                            <div>
+                                <div class="summary-label">Applicants</div>
+                                <div class="summary-value" th:text="${applicationCount}">0</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="/jobs" class="btn btn-outline-light">
+                <i class="bi bi-arrow-left me-2"></i> Back to Jobs
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Apply Modal -->
+<div class="modal fade" id="applyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass-modal">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-white">
+                    <i class="bi bi-send me-2"></i>Apply for <span th:text="${job.title}">Job</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form th:action="@{/jobs/{id}/apply(id=${job.id})}" method="post" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="form-label text-white-50">Upload Resume (PDF/DOC, max 5MB)</label>
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" name="resume" id="resumeFile" accept=".pdf,.doc,.docx"
+                                   class="upload-input" onchange="updateFileName(this)">
+                            <div class="upload-content">
+                                <div class="upload-icon">📄</div>
+                                <div class="upload-text">Click or drag your resume here</div>
+                                <div class="upload-hint text-muted small">PDF, DOC, DOCX up to 5MB</div>
+                                <div class="upload-filename" id="uploadFilename"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-white-50">Cover Letter (Optional)</label>
+                        <textarea name="coverLetter" class="form-control glass-textarea" rows="5"
+                                  placeholder="Tell the recruiter why you're a great fit for this role..."></textarea>
+                    </div>
+
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-gradient px-5">
+                            <i class="bi bi-send me-2"></i> Submit Application
+                        </button>
+                        <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+<script>
+function updateFileName(input) {
+    const filename = document.getElementById('uploadFilename');
+    if (input.files && input.files[0]) {
+        filename.textContent = '✓ ' + input.files[0].name;
+        filename.style.color = '#a78bfa';
+    }
+}
+</script>
+</body>
+</html>
